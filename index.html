@@ -1,0 +1,278 @@
+<title>Gamebank Aardrijkskunde</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: kaartblad. Smalle kop met hoogtelijnen, kruimelpad graad > thema > game, kaarten in een raster, scoretabel als apart tabblad. */
+:root{
+  --paper:#F2F4EE; --sheet:#FFFFFF; --ink:#18262B; --muted:#56676B; --line:#D5DCD3;
+  --accent:#1E6B86; --accent-ink:#FFFFFF; --ochre:#B9741F;
+  --g1:#3F7D4E; --g2:#1E6B86; --g3:#9A5A1A;
+  --good:#2F7D46; --mid:#B9861F; --bad:#B4432F;
+  --chip:#E6ECE4;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111A1D; --sheet:#18242A; --ink:#E6EDEA; --muted:#9EB0B2; --line:#2C3B40;
+  --accent:#5BB3D1; --accent-ink:#0B1416; --ochre:#E0A050;
+  --g1:#7CC08C; --g2:#5BB3D1; --g3:#E0A050;
+  --good:#6CC384; --mid:#E2B655; --bad:#E57A64; --chip:#22323A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111A1D; --sheet:#18242A; --ink:#E6EDEA; --muted:#9EB0B2; --line:#2C3B40;
+  --accent:#5BB3D1; --accent-ink:#0B1416; --ochre:#E0A050;
+  --g1:#7CC08C; --g2:#5BB3D1; --g3:#E0A050;
+  --good:#6CC384; --mid:#E2B655; --bad:#E57A64; --chip:#22323A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line);background:var(--sheet);position:relative;overflow:hidden}
+header.top svg.contours{position:absolute;right:-40px;top:-30px;width:520px;height:260px;opacity:.55;pointer-events:none}
+header.top .wrap{padding-block:22px 0;position:relative}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.5vw,42px);letter-spacing:-.02em;margin:0;line-height:1.05;text-wrap:balance}
+.brand .tag{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lede{max-width:62ch;color:var(--muted);margin:8px 0 16px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{font-family:var(--display);font-weight:600;text-decoration:none;color:var(--muted);padding:10px 14px;border-bottom:3px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main .wrap{padding-block:24px 64px}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.searchbar input{flex:1 1 260px;min-width:0;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.searchbar select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.crumbs a{color:var(--muted)}
+h2{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:19px;margin:0}
+.sub{color:var(--muted);margin:0 0 20px;max-width:65ch}
+.graden{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.graad{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--gc);border-radius:10px;padding:18px}
+.graad:hover{border-color:var(--gc)}
+.graad .num{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--gc)}
+.graad .lbl{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.graad ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.themas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.thema{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-left:5px solid var(--gc);border-radius:8px;padding:14px 16px}
+.thema:hover{border-color:var(--gc)}
+.thema .count{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .head h3 a{color:var(--ink);text-decoration:none}
+.card .head h3 a:hover{text-decoration:underline}
+.total{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;text-align:right;white-space:nowrap}
+.total small{font-size:12px;font-weight:600;color:var(--muted)}
+.total.good{color:var(--good)}.total.mid{color:var(--mid)}.total.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;background:var(--chip);border-radius:999px;padding:2px 9px;color:var(--ink)}
+.chip.type{font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin:0}
+.meta dt{color:var(--muted)}.meta dd{margin:0}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px}
+.bar{display:flex;flex-direction:column;gap:3px;white-space:nowrap;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.bar .pips{display:flex;gap:2px}
+.bar .pips i{flex:1;height:7px;border-radius:2px;background:var(--line)}
+.bar .pips i.on{background:var(--accent)}
+details.ws{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+details.ws summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.ws p{margin:6px 0}
+.ws b{font-family:var(--mono);font-size:12px}
+.status{font-size:12px;color:var(--muted)}
+.open{align-self:flex-start;font-family:var(--display);font-weight:600;background:var(--accent);color:var(--accent-ink);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:14px}
+.tablewrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:180px}
+th{font-family:var(--display);font-weight:600;position:sticky;top:0;background:var(--sheet)}
+th button{all:unset;cursor:pointer}
+th button:focus-visible{outline:2px solid var(--accent)}
+td.sc{font-family:var(--mono)}
+td.sc[data-v="1"]{color:var(--bad)} td.sc[data-v="5"]{color:var(--good);font-weight:700}
+td.tot{font-family:var(--display);font-weight:800;font-size:16px}
+.gdots{display:inline-flex;gap:3px}
+.gdots span{font-family:var(--mono);font-size:11px;padding:1px 5px;border-radius:4px;color:var(--sheet)}
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rub{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px}
+.rub ol{margin:8px 0 0;padding-left:0;list-style:none;font-size:14px;display:grid;gap:3px}
+.rub li{display:grid;grid-template-columns:22px 1fr;gap:6px}
+.rub li b{font-family:var(--mono)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.prose{max-width:68ch}
+.prose h3{margin-top:22px}
+.empty{color:var(--muted);padding:20px;background:var(--sheet);border:1px dashed var(--line);border-radius:10px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-block:18px}
+@media (prefers-reduced-motion:no-preference){.card,.thema,.graad{transition:border-color .15s}}
+</style>
+
+<header class="top">
+  <svg class="contours" viewBox="0 0 520 260" aria-hidden="true" fill="none" stroke="var(--line)" stroke-width="1.4">
+    <path d="M300 130c0-40 40-70 90-70s100 30 100 75-45 70-95 70-95-35-95-75z"/>
+    <path d="M330 132c0-26 28-48 62-48s70 22 70 52-32 48-66 48-66-24-66-52z"/>
+    <path d="M360 134c0-14 16-26 34-26s38 12 38 28-18 26-36 26-36-12-36-28z"/>
+    <path d="M260 128c0-58 60-100 132-100s128 44 128 106-62 104-134 104-126-50-126-110z"/>
+    <path d="M220 126c0-76 78-126 172-126"/>
+  </svg>
+  <div class="wrap">
+    <div class="brand"><h1>Gamebank Aardrijkskunde</h1><span class="tag">secundair · gratis · WAK</span></div>
+    <p class="lede">Games, simulaties, animaties en kaarttools voor de les aardrijkskunde. Kies een graad, dan een thema uit de leerplandoelen, en je ziet meteen welke tool past en hoeveel lestijd hij kost.</p>
+    <nav class="tabs" aria-label="Hoofdmenu">
+      <a href="#start" data-tab="start">Zoeken per graad</a>
+      <a href="#scores" data-tab="scores">Scoretabel</a>
+      <a href="#methode" data-tab="methode">Hoe we scoren</a>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Samengesteld voor de Werkgroep Aardrijkskunde Kempen (WAK), november 2026. Scores zijn een eerste inschatting door één leerkracht: test elke tool zelf op een schooltoestel. Didactische tips gebaseerd op <i>Wijze Lessen</i> (Surma e.a., 8e druk 2025), bouwstenen 3 en 5.</div></footer>
+
+<script>
+const GAMES = [{"id": "topopuzzles", "naam": "Topopuzzles", "url": "https://topopuzzles.io/", "type": "game", "taal": "EN (weinig tekst)", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "individueel, duo of klassikaal op het bord", "wat": "Koppel een hoogtelijnenkaart aan het juiste 3D-landschap. Elke dag een nieuwe puzzel in 4 niveaus.", "s": [5, 5, 4, 2, 5, 4], "themas": ["g1-kaart", "g1-land", "g2-kaart"], "bs3": "Modelleer niveau 1 hardop: 'Waar liggen de lijnen dicht bij elkaar? Daar is het steil.' Zo zien leerlingen hoe een expert een kaart leest.", "bs5": "Laat duo's hun keuze eerst zelf verklaren aan elkaar voor ze klikken. Daarna tekenen ze zelf een dwarsdoorsnede.", "status": "Gecontroleerd 13/10/2026"}, {"id": "hongererosie", "naam": "Honger of Erosie", "url": "https://chatbotspinoza.nl/hongererosie.html", "type": "simulatie", "taal": "NL", "tijd": "10 min", "uitleg": "2 tot 3 min", "spelers": "individueel of duo", "wat": "Bodemerosie met het USLE-model: weeg neerslag, helling en bodembedekking af tegen voedselproductie.", "s": [3, 3, 4, 5, 5, 3], "themas": ["g2-exo", "g2-voedsel"], "bs3": "Werk samen één perceel volledig uit (worked example). Daarna doen leerlingen een tweede perceel waarvan je enkel de eerste stap toont (aanvulvoorbeeld).", "bs5": "Elaboreren: stel per factor een waarom-vraag. 'Waarom stijgt de erosie als je de helling verdubbelt?'", "status": "Zelf testen: kon de inhoud niet laden"}, {"id": "seterra", "naam": "Seterra", "url": "https://www.geoguessr.com/seterra/nl", "type": "game", "taal": "NL", "tijd": "3 tot 5 min", "uitleg": "< 1 min", "spelers": "hele klas, elk op een toestel", "wat": "Topografiequiz met honderden kaarten, ook België, provincies en Europa. Verschillende quizvormen.", "s": [5, 5, 5, 4, 4, 3], "themas": ["g1-topo", "g1-kaart"], "bs3": "Toon eerst een uitgewerkte kaart met ezelsbruggetjes (bijvoorbeeld de Maas door Luik en Namen) voor je de quiz start.", "bs5": "Laat leerlingen na de quiz zelf een blinde kaart invullen met gesloten boek (mapping).", "status": "Hoort nu bij GeoGuessr: gratis met reclame"}, {"id": "wgg", "naam": "World Geography Games", "url": "https://world-geography-games.com/", "type": "game", "taal": "meertalig", "tijd": "3 tot 5 min", "uitleg": "< 1 min", "spelers": "hele klas, elk op een toestel", "wat": "Quiz over landen, hoofdsteden, rivieren en gebergten per werelddeel.", "s": [5, 5, 5, 3, 4, 3], "themas": ["g1-topo"], "bs3": "Toon een concreet voorbeeld: hoe herken je een land aan zijn ligging tegenover rivieren en zeeën?", "bs5": "Laat leerlingen na afloop drie fouten verklaren: waarom dacht je dat, en wat is het juiste antwoord?", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "freeguessr", "naam": "FreeGuessr / WorldGuessr", "url": "https://freeguessr.com/", "type": "game", "taal": "NL (FreeGuessr)", "tijd": "5 tot 8 min", "uitleg": "< 1 min", "spelers": "hele klas, ook in een gedeeld spel", "wat": "Raad de plaats vanuit Street View en duid ze aan op de kaart. Gratis alternatief voor GeoGuessr.", "s": [4, 5, 5, 3, 3, 3], "themas": ["g1-topo", "g1-land", "g2-kaart"], "bs3": "Modelleer één ronde hardop: 'Ik zie rode aarde, eucalyptus en links rijdend verkeer, dus ik denk aan Australië.'", "bs5": "Laat leerlingen hun aanwijzingen noteren in een tabel (klimaat, vegetatie, bebouwing, verkeer) voor ze gokken.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "worldle", "naam": "Worldle", "url": "https://worldle.teuteuf.fr/", "type": "game", "taal": "EN", "tijd": "3 min", "uitleg": "< 1 min", "spelers": "individueel of klassikaal op het bord", "wat": "Raad het land op basis van de contour, met afstand en richting als hint.", "s": [5, 5, 4, 1, 3, 4], "themas": ["g1-topo"], "bs3": "Doe de eerste dagpuzzel klassikaal voor en verwoord hoe je afstand en windrichting gebruikt.", "bs5": "Laat leerlingen hun gokken op een wereldkaart intekenen en de redenering uitleggen aan een buur.", "status": "Gecontroleerd 13/10/2026: dagpuzzel gratis"}, {"id": "globle", "naam": "Globle", "url": "https://globle-game.com/", "type": "game", "taal": "EN", "tijd": "3 tot 5 min", "uitleg": "< 1 min", "spelers": "individueel of klassikaal op het bord", "wat": "Raad het land: elk fout antwoord kleurt warmer naarmate je dichterbij komt.", "s": [5, 5, 4, 1, 3, 4], "themas": ["g1-topo"], "bs3": "Speel één ronde voor op het bord en benoem bij elke gok het werelddeel en de buurlanden.", "bs5": "Laat leerlingen achteraf de buurlanden van het juiste land opsommen uit het geheugen.", "status": "Nog zelf te testen"}, {"id": "travle", "naam": "Travle", "url": "https://travle.earth/", "type": "game", "taal": "EN", "tijd": "5 tot 8 min", "uitleg": "1 min", "spelers": "individueel of duo", "wat": "Zoek de kortste route tussen twee landen via de buurlanden.", "s": [4, 4, 4, 2, 3, 4], "themas": ["g1-topo"], "bs3": "Toon een uitgewerkte route (België naar Oostenrijk) met de tussenstappen.", "bs5": "Laat duo's elkaar een route uitleggen zonder kaart (les laten geven).", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "truesize", "naam": "The True Size Of", "url": "https://www.thetruesize.com/", "type": "kaarttool", "taal": "EN", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "individueel of klassikaal", "wat": "Sleep landen over de kaart en zie hoe de Mercatorprojectie hun grootte vervormt.", "s": [5, 5, 4, 2, 5, 2], "themas": ["g1-kaart", "g2-kaart"], "bs3": "Concreet voorbeeld: sleep Groenland naar Afrika. Eén beeld maakt het abstracte begrip 'projectie' tastbaar.", "bs5": "Laat leerlingen in twee zinnen verklaren waarom Groenland op een schoolkaart zo groot lijkt (zelfverklaren).", "status": "Nog zelf te testen"}, {"id": "gmaps", "naam": "Google Maps: kaartlagen", "url": "https://www.google.com/maps", "type": "kaarttool", "taal": "NL", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "individueel of klassikaal", "wat": "Wissel tussen satelliet, terrein, verkeer en Street View om één plek op verschillende manieren te lezen.", "s": [5, 5, 4, 3, 4, 1], "themas": ["g1-kaart", "g2-kaart", "g3-stad"], "bs3": "Modelleer: zoom in op de eigen gemeente en benoem wat elke kaartlaag wel en niet toont.", "bs5": "Laat leerlingen een legende maken voor een satellietbeeld van de schoolomgeving (mapping).", "status": "Standaardtool: scoort laag op spelelement"}, {"id": "gearth", "naam": "Google Earth (web): Voyager en 3D", "url": "https://earth.google.com/web/", "type": "kaarttool", "taal": "NL", "tijd": "5 tot 8 min", "uitleg": "1 min", "spelers": "individueel of klassikaal", "wat": "3D-globe met kant-en-klare Voyager-verhalen. Sterk om een landschap te kantelen en van opzij te bekijken.", "s": [4, 4, 4, 3, 4, 1], "themas": ["g1-land", "g2-exo", "g3-stad"], "bs3": "Modelleer een gerichte vlucht langs een vallei en benoem de landschapselementen terwijl je kantelt.", "bs5": "Laat leerlingen een schets van het landschap maken met labels (mapping).", "status": "Standaardtool: scoort laag op spelelement"}, {"id": "flightsim", "naam": "Google Earth Pro: vluchtsimulator", "url": "https://www.google.com/earth/about/versions/", "type": "kaarttool", "taal": "NL", "tijd": "10 tot 15 min", "uitleg": "3 tot 4 min", "spelers": "één piloot, de klas kijkt mee", "wat": "Verborgen vluchtsimulator in de desktopversie van Google Earth Pro (Ctrl+Alt+A). Moet geïnstalleerd zijn.", "s": [2, 2, 2, 3, 3, 2], "themas": ["g1-land", "g1-kaart"], "bs3": "Vlieg zelf voor langs een rivier van bron tot monding en leg uit wat je ziet veranderen.", "bs5": "De klas noteert wat ze zien en maakt achteraf een lengteprofiel van de rivier.", "status": "Standaardtool: installatie nodig, enkel desktop"}, {"id": "timelapse", "naam": "Google Earth Timelapse", "url": "https://earthengine.google.com/timelapse/", "type": "animatie", "taal": "EN", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "klassikaal of individueel", "wat": "Satellietbeelden van 1984 tot nu als animatie: smeltende gletsjers, groeiende steden, ontbossing.", "s": [5, 5, 4, 2, 5, 1], "themas": ["g2-klimaat", "g3-stad", "g3-duurzaam"], "bs3": "Concreet voorbeeld: toon de Columbia-gletsjer en benoem samen wat er veranderde.", "bs5": "Laat leerlingen een tweede plek kiezen en een voor/na-vergelijking schrijven (elaboreren).", "status": "Standaardtool: scoort laag op spelelement"}, {"id": "nullschool", "naam": "earth.nullschool.net", "url": "https://earth.nullschool.net/", "type": "animatie", "taal": "EN", "tijd": "5 min", "uitleg": "1 min", "spelers": "klassikaal of individueel", "wat": "Live animatie van wind, oceaanstromingen en temperatuur op een draaiende globe.", "s": [5, 4, 4, 4, 5, 1], "themas": ["g1-weer", "g2-klimaat", "g3-klimaat"], "bs3": "Modelleer: zoek een lagedrukgebied en toon hoe de wind errond draait.", "bs5": "Laat leerlingen de algemene luchtcirculatie op een blinde wereldkaart tekenen (mapping).", "status": "Nog zelf te testen"}, {"id": "windy", "naam": "Windy / Ventusky", "url": "https://www.windy.com/", "type": "animatie", "taal": "NL", "tijd": "5 min", "uitleg": "1 min", "spelers": "klassikaal of individueel", "wat": "Weerkaarten met animaties van wind, neerslag, fronten en luchtdruk. Ventusky werkt gelijkaardig.", "s": [5, 4, 4, 4, 4, 1], "themas": ["g1-weer"], "bs3": "Toon een uitgewerkt voorbeeld: lees samen de weersverwachting voor morgen af en verklaar ze met de luchtdruk.", "bs5": "Leerlingen maken zelf een weerbericht voor hun gemeente en presenteren het (les laten geven).", "status": "Nog zelf te testen"}, {"id": "zoomearth", "naam": "Zoom Earth", "url": "https://zoom.earth/", "type": "animatie", "taal": "EN", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "klassikaal", "wat": "Bijna live satellietbeelden met stormen, orkanen en bosbranden.", "s": [5, 5, 4, 3, 4, 1], "themas": ["g1-weer", "g2-risico"], "bs3": "Concreet voorbeeld: volg een actuele orkaan en benoem oog, spiraalarmen en baan.", "bs5": "Laat leerlingen voorspellen waar de storm aan land komt en waarom.", "status": "Nog zelf te testen"}, {"id": "phetbroeikas", "naam": "PhET: Broeikaseffect", "url": "https://phet.colorado.edu/nl/simulations/greenhouse-effect", "type": "simulatie", "taal": "gedeeltelijk NL", "tijd": "10 min", "uitleg": "1 tot 2 min", "spelers": "individueel of duo", "wat": "Stralingsbalans: verander de hoeveelheid broeikasgassen en zie de temperatuur reageren.", "s": [3, 4, 4, 5, 5, 2], "themas": ["g2-klimaat"], "bs3": "Doe één wijziging voor en verklaar elke stap van de energiestroom (worked example).", "bs5": "Laat duo's een oorzaak-gevolgschema tekenen van wat er gebeurt als CO₂ stijgt.", "status": "Gecontroleerd 13/10/2026 (HTML5)"}, {"id": "tectonic", "naam": "Tectonic Explorer", "url": "https://learn.concord.org/tectonic-explorer", "type": "simulatie", "taal": "EN", "tijd": "10 tot 15 min", "uitleg": "3 min", "spelers": "individueel of duo", "wat": "Laat platen bewegen en zie gebergtevorming, subductie en vulkanisme ontstaan.", "s": [2, 2, 3, 5, 5, 2], "themas": ["g2-endo"], "bs3": "Modelleer één botsing van een oceanische en een continentale plaat en benoem wat er ontstaat.", "bs5": "Laat leerlingen een doorsnede tekenen van het resultaat en de processen benoemen.", "status": "Zelf testen: kon niet laden"}, {"id": "usgs", "naam": "USGS aardbevingenkaart", "url": "https://earthquake.usgs.gov/earthquakes/map/", "type": "kaarttool", "taal": "EN", "tijd": "5 min", "uitleg": "1 min", "spelers": "klassikaal of individueel", "wat": "Alle aardbevingen van de laatste dagen op een wereldkaart, met plaatgrenzen als kaartlaag.", "s": [5, 5, 4, 3, 5, 1], "themas": ["g2-endo"], "bs3": "Concreet voorbeeld: zet de plaatgrenzen aan en toon dat de bevingen erop liggen.", "bs5": "Laat leerlingen de patronen beschrijven en verklaren in drie zinnen (zelfverklaren).", "status": "Nog zelf te testen"}, {"id": "stopdisasters", "naam": "Stop Disasters!", "url": "https://www.stopdisastersgame.org", "type": "game", "taal": "EN/FR/DE", "tijd": "15 tot 20 min per scenario", "uitleg": "2 tot 3 min", "spelers": "individueel of duo", "wat": "Bescherm een dorp tegen overstroming, aardbeving, tsunami of bosbrand met een beperkt budget.", "s": [1, 3, 3, 4, 5, 5], "themas": ["g2-risico", "g3-risico"], "bs3": "Toon een uitgewerkt voorbeeld van een goede eerste zet (bijvoorbeeld eerst de risicokaart bekijken).", "bs5": "Laat leerlingen hun plan verdedigen voor een buur: waarom bouw je de school daar?", "status": "Gecontroleerd 13/10/2026"}, {"id": "climatecentral", "naam": "Climate Central: kustrisico", "url": "https://coastal.climatecentral.org/", "type": "kaarttool", "taal": "EN", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "klassikaal of individueel", "wat": "Kaart van gebieden onder het overstromingsniveau bij zeespiegelstijging. Werkt voor de Belgische kust.", "s": [5, 5, 4, 4, 5, 1], "themas": ["g2-risico", "g2-klimaat", "g3-risico"], "bs3": "Concreet voorbeeld: toon Oostende en de polders in 2050 en verklaar waarom het achterland zo laag ligt.", "bs5": "Laat leerlingen elaboreren: wie wordt getroffen, wat kan Vlaanderen doen?", "status": "Nog zelf te testen"}, {"id": "iceflows", "naam": "Ice Flows", "url": "https://www.iceflowsgame.com", "type": "game", "taal": "EN", "tijd": "10 tot 15 min", "uitleg": "2 min", "spelers": "individueel", "wat": "Stuur een ijskap door het klimaat te veranderen en help de pinguïns.", "s": [2, 3, 3, 4, 4, 4], "themas": ["g2-exo", "g2-klimaat"], "bs3": "Speel het eerste level voor en benoem wat er met de ijskap gebeurt bij meer sneeuw.", "bs5": "Laat leerlingen een begrippenkaart maken: accumulatie, ablatie, kalving.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "coastal", "naam": "My Coastal Futures", "url": "https://mycoastalfutures.niwa.co.nz", "type": "simulatie", "taal": "EN", "tijd": "10 tot 15 min", "uitleg": "2 tot 3 min", "spelers": "individueel of duo", "wat": "Kies kustbescherming bij stijgende zeespiegel en zie de gevolgen op lange termijn.", "s": [2, 3, 3, 4, 4, 3], "themas": ["g2-exo", "g2-risico", "g3-risico"], "bs3": "Toon één scenario uitgewerkt en vergelijk het met een tweede (voorbeelden vergelijken).", "bs5": "Laat leerlingen de keuzes vertalen naar de Belgische kust (elaboreren).", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "my2050", "naam": "My2050", "url": "https://www.my2050.be/", "type": "simulatie", "taal": "NL/FR", "tijd": "15 min", "uitleg": "2 tot 3 min", "spelers": "individueel of in groep met debat", "wat": "Stel zelf een klimaatneutraal België tegen 2050 samen: energie, mobiliteit, wonen, industrie.", "s": [2, 3, 4, 5, 5, 3], "themas": ["g2-klimaat", "g3-duurzaam", "g3-klimaat"], "bs3": "Modelleer één sector (bijvoorbeeld mobiliteit) en zeg luidop waarom je elke schuif zet.", "bs5": "Groepen vergelijken hun scenario's en verklaren de verschillen in een klasgesprek.", "status": "Gecontroleerd 13/10/2026: Belgische context"}, {"id": "enroads", "naam": "En-ROADS", "url": "https://en-roads.climateinteractive.org/", "type": "simulatie", "taal": "meertalig", "tijd": "15 tot 25 min", "uitleg": "3 tot 4 min", "spelers": "klassikaal als rollenspel of individueel", "wat": "Klimaatsimulator: welke maatregelen houden de opwarming onder 2 °C?", "s": [2, 2, 4, 5, 5, 2], "themas": ["g3-klimaat", "g3-duurzaam"], "bs3": "Modelleer: verander één schuif (bijvoorbeeld koolstofprijs) en lees samen de grafiek.", "bs5": "Laat elke groep één maatregel verdedigen als 'lobbygroep' (les laten geven).", "status": "Gedeeltelijk gecontroleerd"}, {"id": "ftclimate", "naam": "FT Climate Game", "url": "https://ig.ft.com/climate-game/", "type": "game", "taal": "EN", "tijd": "15 min", "uitleg": "1 tot 2 min", "spelers": "individueel of duo", "wat": "Breng de wereld naar netto nul tegen 2050 met keuzes in energie, industrie en beleid.", "s": [2, 4, 4, 4, 4, 4], "themas": ["g3-klimaat", "g3-duurzaam"], "bs3": "Speel de eerste beslissing voor en verklaar de gevolgen op de temperatuurgrafiek.", "bs5": "Laat leerlingen hun drie belangrijkste keuzes samenvatten in een tweet van 280 tekens.", "status": "Nog zelf te testen"}, {"id": "keepcool", "naam": "Keep Cool mobile", "url": "https://keepcoolmobile.agrar.hu-berlin.de/en/", "type": "game", "taal": "EN", "tijd": "30+ min", "uitleg": "4+ min", "spelers": "groepen op hun gsm", "wat": "Onderhandel als landengroep over economische groei en klimaat.", "s": [1, 1, 2, 4, 4, 5], "themas": ["g3-klimaat", "g3-global"], "bs3": "Toon een uitgewerkte beurt op het bord voor je de groepen loslaat.", "bs5": "Debriefing: elke groep verklaart waarom de onderhandeling lukte of mislukte.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "virtualcities", "naam": "Virtual Cities", "url": "https://beta.seriousgames.net/games/w4t/VirtualCity/index.html", "type": "game", "taal": "EN", "tijd": "20 min", "uitleg": "2 tot 3 min", "spelers": "individueel of duo", "wat": "Bouw een circulaire stad en beheer afval, energie en water.", "s": [1, 3, 3, 4, 4, 4], "themas": ["g3-stad", "g3-duurzaam"], "bs3": "Toon een voorbeeldstad met een goede en een slechte keuze en laat ze vergelijken.", "bs5": "Laat leerlingen een mindmap maken van de kringlopen in hun stad.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen (beta)"}, {"id": "cascades", "naam": "The Cascades Game", "url": "https://cascades.socialsimulations.org/", "type": "game", "taal": "EN", "tijd": "20+ min", "uitleg": "3 tot 4 min", "spelers": "individueel of in groep", "wat": "Als beleidsmaker een voedselcrisis door klimaatverandering opvangen.", "s": [1, 2, 3, 4, 4, 4], "themas": ["g3-global", "g3-klimaat", "g2-voedsel"], "bs3": "Werk de eerste crisis samen uit en benoem de kettingreactie (cascade).", "bs5": "Laat leerlingen de kettingreactie als oorzaak-gevolgschema tekenen.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "walkinmyshoes", "naam": "Walk in my shoes Junior", "url": "https://www.caritasinternational.be/nl/projects/educatie/lesmateriaal-walk-in-my-shoes-junior/", "type": "game", "taal": "NL", "tijd": "10 min", "uitleg": "1 min", "spelers": "individueel of klassikaal", "wat": "Volg de vluchtroute van een jong meisje en maak keuzes onderweg. Met lesmateriaal.", "s": [3, 4, 4, 2, 4, 3], "themas": ["g1-mens", "g2-bevolking"], "bs3": "Concreet voorbeeld: koppel elke keuze aan een echt push- of pullfactor.", "bs5": "Laat leerlingen de route op een kaart tekenen en de push- en pullfactoren benoemen.", "status": "Op de lijst van Katholiek Onderwijs Vlaanderen"}, {"id": "thirdworldfarmer", "naam": "3rd World Farmer", "url": "https://3rdworldfarmer.org/", "type": "game", "taal": "EN", "tijd": "15 min", "uitleg": "2 tot 3 min", "spelers": "individueel of duo", "wat": "Boer zijn in een arm land: droogte, oorlog, markten en corruptie.", "s": [2, 3, 3, 4, 4, 4], "themas": ["g2-voedsel", "g2-bevolking", "g3-global"], "bs3": "Speel één jaar voor en verklaar elke tegenslag.", "bs5": "Laat leerlingen een lijst maken van factoren die zij niet konden beïnvloeden en waarom.", "status": "Gecontroleerd 13/10/2026"}, {"id": "dollarstreet", "naam": "Dollar Street", "url": "https://www.gapminder.org/dollar-street", "type": "kaarttool", "taal": "EN", "tijd": "5 min", "uitleg": "< 1 min", "spelers": "individueel of klassikaal", "wat": "Foto's van 400 gezinnen wereldwijd, gesorteerd op inkomen: keukens, tandenborstels, bedden.", "s": [5, 5, 4, 3, 5, 2], "themas": ["g1-mens", "g2-bevolking", "g3-global"], "bs3": "Pure concrete voorbeelden: toon 'kookplaats' bij vier inkomens. Het abstracte begrip 'inkomensniveau' wordt zichtbaar.", "bs5": "Laat leerlingen gelijkenissen en verschillen zoeken tussen een gezin in België en een gezin met hetzelfde inkomen elders.", "status": "Nog zelf te testen"}, {"id": "gapminder", "naam": "Gapminder Tools", "url": "https://www.gapminder.org/tools/", "type": "animatie", "taal": "meertalig", "tijd": "8 min", "uitleg": "2 min", "spelers": "klassikaal of individueel", "wat": "Bewegende bellengrafiek van inkomen, levensverwachting en bevolking per land sinds 1800.", "s": [4, 3, 4, 5, 5, 1], "themas": ["g2-bevolking", "g3-global"], "bs3": "Modelleer: volg België en China door de tijd en lees de assen luidop.", "bs5": "Laat leerlingen een eigen vraag bedenken en ze beantwoorden met de grafiek.", "status": "Nog zelf te testen"}, {"id": "polygons", "naam": "Parable of the Polygons", "url": "https://ncase.me/polygons-nl/", "type": "simulatie", "taal": "NL", "tijd": "10 min", "uitleg": "< 1 min", "spelers": "individueel", "wat": "Hoe kleine voorkeuren leiden tot segregatie in steden (Schelling-model).", "s": [3, 5, 4, 3, 4, 4], "themas": ["g3-stad", "g2-bevolking"], "bs3": "Toon het eerste bord voor en verklaar waarom een vormpje verhuist.", "bs5": "Laat leerlingen verklaren hoe dit model past bij een Belgische stad (elaboreren).", "status": "Gecontroleerd 13/10/2026"}, {"id": "geopunt", "naam": "Geopunt Vlaanderen / WalOnMap", "url": "https://www.geopunt.be/", "type": "kaarttool", "taal": "NL / FR", "tijd": "8 min", "uitleg": "2 min", "spelers": "individueel", "wat": "Officiële kaartlagen van Vlaanderen (WalOnMap voor Wallonië): bestemmingsplannen, overstromingsgebieden, bodem, luchtfoto's door de jaren.", "s": [4, 3, 4, 5, 4, 1], "themas": ["g2-kaart", "g3-geo", "g3-stad"], "bs3": "Modelleer: zet de overstromingskaart over de schoolomgeving en lees de legende hardop.", "bs5": "Laat leerlingen met twee kaartlagen een eigen ruimtelijk advies schrijven.", "status": "Standaardtool: scoort laag op spelelement"}, {"id": "cartesius", "naam": "Cartesius: historische kaarten", "url": "https://www.cartesius.be/", "type": "kaarttool", "taal": "NL / FR", "tijd": "8 min", "uitleg": "1 min", "spelers": "individueel of klassikaal", "wat": "Historische kaarten en luchtfoto's van België (NGI). Vergelijk je gemeente vroeger en nu.", "s": [4, 4, 4, 3, 4, 1], "themas": ["g1-kaart", "g3-geo"], "bs3": "Concreet voorbeeld: toon de eigen gemeente in 1970 en nu, en benoem drie veranderingen.", "bs5": "Laat leerlingen de veranderingen in een tabel ordenen (wonen, landbouw, verkeer).", "status": "Standaardtool: scoort laag op spelelement"}, {"id": "gfw", "naam": "Global Forest Watch", "url": "https://www.globalforestwatch.org/map/", "type": "kaarttool", "taal": "meertalig", "tijd": "8 min", "uitleg": "2 min", "spelers": "individueel", "wat": "Interactieve kaart van ontbossing en bosbranden, jaar per jaar.", "s": [4, 3, 4, 4, 4, 1], "themas": ["g3-duurzaam", "g3-global"], "bs3": "Toon het voorbeeld van Rondônia (Brazilië) met het visgraatpatroon van ontbossing.", "bs5": "Laat leerlingen het patroon verklaren en koppelen aan soja en vee (elaboreren).", "status": "Nog zelf te testen"}];
+const CRIT = [
+  {k:"Tijd",kort:"Tijd",uitleg:"Hoeveel van je lesuur van 50 minuten kost het? Meer dan 10 minuten is zeer duur.",
+   r:["meer dan 15 min","11 tot 15 min","9 tot 10 min","6 tot 8 min","5 min of minder"]},
+  {k:"Complexiteit",kort:"Uitleg",uitleg:"Hoe lang moet je het spel uitleggen voor leerlingen kunnen starten?",
+   r:["4 min of meer","3 tot 4 min","2 tot 3 min","1 tot 2 min","minder dan 1 min"]},
+  {k:"Spelers",kort:"Spelers",uitleg:"Hoe flexibel kan je de klas laten spelen: alleen, in duo, in groep of klassikaal?",
+   r:["enkel demonstratie door de leraar","één speler, klas kijkt mee","vaste groepen nodig","individueel of duo","hele klas tegelijk, alle vormen"]},
+  {k:"Parameters",kort:"Param.",uitleg:"Hoeveel zinvolle variabelen kunnen leerlingen of jij zelf instellen (niveau, regio, factoren)?",
+   r:["niets in te stellen","1 keuze (bv. dagpuzzel)","enkele keuzes","veel keuzes","veel variabelen met zichtbaar oorzaak-gevolg"]},
+  {k:"Aansluiting leerstof",kort:"Leerstof",uitleg:"Hoe rechtstreeks dekt de tool een leerplandoel?",
+   r:["los verband","raakt het thema","past bij een lesdeel","sluit goed aan","dekt een leerplandoel rechtstreeks"]},
+  {k:"Spelelement",kort:"Spel",uitleg:"Is er een doel, uitdaging, feedback of score? Standaardtools als Google Maps scoren hier laag.",
+   r:["geen spelelement (kaarttool)","beperkt (verkennen)","quizvorm of opdracht","echte uitdaging met feedback","volwaardig spel met doel en score"]}
+];
+const GRADEN = {
+  1:{naam:"1e graad",jaren:"1e en 2e jaar",kleur:"var(--g1)",themas:[
+    ["g1-kaart","Kaartvaardigheden en oriëntatie","Kaart lezen, schaal, legende, hoogtelijnen, projecties"],
+    ["g1-topo","Topografie en wereldbeeld","Landen, hoofdsteden, rivieren, gebergten, België en Europa"],
+    ["g1-weer","Weer en klimaat","Weerelementen, luchtdruk, wind, klimaatdiagrammen"],
+    ["g1-land","Landschap, reliëf en water","Landschappen lezen, reliëf, rivieren"],
+    ["g1-mens","Mens en ruimte","Wonen, levensomstandigheden, migratie"]]},
+  2:{naam:"2e graad",jaren:"3e en 4e jaar",kleur:"var(--g2)",themas:[
+    ["g2-kaart","Kaarten, GIS en geo-informatie","Projecties, kaartlagen, satellietbeelden"],
+    ["g2-endo","Platentektoniek, vulkanen en aardbevingen","Endogene processen en plaatgrenzen"],
+    ["g2-exo","Erosie, rivieren, kusten en gletsjers","Exogene processen en bodemerosie"],
+    ["g2-klimaat","Klimaatsysteem en klimaatverandering","Broeikaseffect, stralingsbalans, gevolgen"],
+    ["g2-risico","Natuurrisico's","Overstromingen, stormen, ruimtelijke planning tegen risico's"],
+    ["g2-bevolking","Bevolking, migratie en ontwikkeling","Bevolkingsspreiding, migratie, welvaart"],
+    ["g2-voedsel","Landbouw, voedsel en bodem","Voedselzekerheid, bodem, landbouwsystemen"]]},
+  3:{naam:"3e graad",jaren:"5e en 6e jaar",kleur:"var(--g3)",themas:[
+    ["g3-klimaat","Klimaatbeleid en scenario's","Mitigatie, internationale onderhandelingen, algemene circulatie"],
+    ["g3-duurzaam","Duurzame ontwikkeling en energietransitie","Energie, grondstoffen, ontbossing, circulaire economie"],
+    ["g3-global","Globalisering en ongelijkheid","Ontwikkeling, handel, voedselketens"],
+    ["g3-stad","Stad, mobiliteit en ruimtelijke ordening","Verstedelijking, segregatie, ruimtegebruik"],
+    ["g3-geo","Geo-informatie en ruimtelijke analyse","Kaartlagen combineren, verandering in de tijd"],
+    ["g3-risico","Risico's en kwetsbaarheid","Zeespiegelstijging, rampenbeheer, kwetsbaarheid"]]}
+};
+const THEMA = {};
+for (const g in GRADEN) for (const [id,naam,desc] of GRADEN[g].themas) THEMA[id]={id,naam,desc,graad:+g};
+GAMES.forEach(x=>{x.tot=x.s.reduce((a,b)=>a+b,0);x.graden=[...new Set(x.themas.map(t=>THEMA[t].graad))].sort()});
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const band = t => t>=24?"good":t>=18?"mid":"bad";
+const bandTxt = t => t>=24?"topper":t>=18?"bruikbaar":"met voorbehoud";
+const view = document.getElementById("view");
+let q = "", typeF = "", sortKey = "tot", sortDir = -1;
+
+function card(x){
+  const bars = CRIT.map((c,i)=>`<div class="bar" title="${esc(c.k)}: ${x.s[i]}/5"><span>${c.kort} ${x.s[i]}</span><span class="pips">${[1,2,3,4,5].map(n=>`<i class="${n<=x.s[i]?"on":""}"></i>`).join("")}</span></div>`).join("");
+  const gr = x.graden.map(g=>`<span class="chip">${g}e graad</span>`).join("");
+  return `<article class="card">
+    <div class="head"><h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.naam)}</a></h3>
+      <div class="total ${band(x.tot)}" title="Bruikbaarheid: ${bandTxt(x.tot)}">${x.tot}<small>/30</small></div></div>
+    <div class="chips"><span class="chip type">${esc(x.type)}</span>${gr}<span class="chip">${esc(x.taal)}</span></div>
+    <p style="margin:0">${esc(x.wat)}</p>
+    <dl class="meta"><dt>Lestijd</dt><dd>${esc(x.tijd)}</dd><dt>Uitleg</dt><dd>${esc(x.uitleg)}</dd><dt>Spelers</dt><dd>${esc(x.spelers)}</dd></dl>
+    <div class="bars">${bars}</div>
+    <details class="ws"><summary>Zo zet je hem in (Wijze Lessen)</summary>
+      <p><b>BOUWSTEEN 3 · VOORBEELDEN</b><br>${esc(x.bs3)}</p>
+      <p><b>BOUWSTEEN 5 · ACTIEF VERWERKEN</b><br>${esc(x.bs5)}</p></details>
+    <div class="status">${esc(x.status)}</div>
+    <a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">Open de tool</a>
+  </article>`;
+}
+function filterGames(list){
+  const s = q.trim().toLowerCase();
+  return list.filter(x=>(!typeF||x.type===typeF)&&(!s||[x.naam,x.wat,x.type,x.taal,...x.themas.map(t=>THEMA[t].naam)].join(" ").toLowerCase().includes(s)));
+}
+function searchBar(){
+  return `<div class="searchbar"><input id="q" type="search" placeholder="Zoek op naam of onderwerp, bv. erosie, topografie, klimaat" value="${esc(q)}" aria-label="Zoeken">
+  <select id="typeF" aria-label="Soort tool"><option value="">Alle soorten</option>${["game","simulatie","animatie","kaarttool"].map(t=>`<option ${t===typeF?"selected":""} value="${t}">${t}</option>`).join("")}</select></div>`;
+}
+function bindSearch(){
+  const i=document.getElementById("q"), t=document.getElementById("typeF");
+  i.addEventListener("input",e=>{q=e.target.value;const p=i.selectionStart;render();const n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)});
+  t.addEventListener("change",e=>{typeF=e.target.value;render()});
+}
+function viewStart(){
+  if (q.trim()||typeF){
+    const res = filterGames(GAMES).sort((a,b)=>b.tot-a.tot);
+    return searchBar()+`<h2>${res.length} resultaten</h2><p class="sub">Gesorteerd op bruikbaarheid.</p>`+(res.length?`<div class="games">${res.map(card).join("")}</div>`:`<div class="empty">Niets gevonden. Probeer een ruimer woord, zoals "kaart" of "klimaat".</div>`);
+  }
+  return searchBar()+`<h2>Kies een graad</h2><p class="sub">${GAMES.length} tools, telkens gescoord op zes criteria. Klik door naar een thema om de tools te zien, de beste bovenaan.</p>
+  <div class="graden">${[1,2,3].map(g=>{const G=GRADEN[g];const n=GAMES.filter(x=>x.graden.includes(g)).length;
+    return `<a class="graad" href="#graad-${g}" style="--gc:${G.kleur}"><span class="lbl">${G.jaren}</span><span class="num">${G.naam}</span><span>${n} tools in ${G.themas.length} thema's</span><ul>${G.themas.map(t=>`<li>${esc(t[1])}</li>`).join("")}</ul></a>`}).join("")}</div>`;
+}
+function viewGraad(g){
+  const G=GRADEN[g];
+  return `<div class="crumbs"><a href="#start">Start</a><span>›</span><span>${G.naam}</span></div>
+  <h2>${G.naam} <span style="color:var(--muted);font-weight:600;font-size:18px">${G.jaren}</span></h2><p class="sub">Kies een thema uit de leerplandoelen.</p>
+  <div class="themas">${G.themas.map(([id,naam,desc])=>{const n=GAMES.filter(x=>x.themas.includes(id)).length;
+    return `<a class="thema" href="#${id}" style="--gc:${G.kleur}"><span><h3>${esc(naam)}</h3><span style="font-size:13px;color:var(--muted)">${esc(desc)}</span></span><span class="count">${n} tools</span></a>`}).join("")}</div>`;
+}
+function viewThema(id){
+  const T=THEMA[id], G=GRADEN[T.graad];
+  const list=GAMES.filter(x=>x.themas.includes(id)).sort((a,b)=>b.tot-a.tot);
+  return `<div class="crumbs"><a href="#start">Start</a><span>›</span><a href="#graad-${T.graad}">${G.naam}</a><span>›</span><span>${esc(T.naam)}</span></div>
+  <h2>${esc(T.naam)}</h2><p class="sub">${esc(T.desc)}. ${list.length} tools, de meest bruikbare eerst.</p>
+  <div class="legend"><span style="--c:var(--good)">24 tot 30: topper</span><span style="--c:var(--mid)">18 tot 23: bruikbaar</span><span style="--c:var(--bad)">onder 18: met voorbehoud</span></div>
+  <div class="games">${list.map(card).join("")}</div>`;
+}
+function viewScores(){
+  const keys=[["naam","Tool"],["g","Graad"],...CRIT.map((c,i)=>[i,c.k]),["tot","Bruikbaarheid"]];
+  const val=(x,k)=>k==="naam"?x.naam.toLowerCase():k==="g"?x.graden[0]:k==="tot"?x.tot:x.s[k];
+  const list=[...GAMES].sort((a,b)=>{const A=val(a,sortKey),B=val(b,sortKey);return (A>B?1:A<B?-1:0)*sortDir||b.tot-a.tot});
+  const gcol={1:"var(--g1)",2:"var(--g2)",3:"var(--g3)"};
+  return `<h2>Scoretabel</h2><p class="sub">Elk criterium op 5. Bruikbaarheid is de som, op 30. Klik op een kolomkop om te sorteren.</p>
+  <div class="legend"><span style="--c:var(--good)">24 tot 30: topper</span><span style="--c:var(--mid)">18 tot 23: bruikbaar</span><span style="--c:var(--bad)">onder 18: met voorbehoud</span></div>
+  <div class="tablewrap"><table><thead><tr>${keys.map(([k,l])=>`<th scope="col"><button data-k="${k}" aria-label="Sorteer op ${esc(l)}">${esc(l)}${sortKey===k?(sortDir<0?" ↓":" ↑"):""}</button></th>`).join("")}</tr></thead>
+  <tbody>${list.map(x=>`<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.naam)}</a><br><span style="font-size:12px;color:var(--muted)">${esc(x.type)} · ${esc(x.tijd)}</span></td>
+   <td><span class="gdots">${x.graden.map(g=>`<span style="background:${gcol[g]}">${g}</span>`).join("")}</span></td>
+   ${x.s.map(v=>`<td class="sc" data-v="${v}">${v}</td>`).join("")}<td class="tot" style="color:var(--${band(x.tot)})">${x.tot}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function viewMethode(){
+  return `<h2>Hoe we scoren</h2><p class="sub">Zes criteria, elk op 5. Een lesuur duurt 50 minuten en elke minuut telt, dus tijd en uitleg wegen even zwaar als de inhoud. Bruikbaarheid is de som van de zes, op 30.</p>
+  <div class="rubric">${CRIT.map(c=>`<section class="rub"><h3>${esc(c.k)}</h3><p style="margin:4px 0 0;font-size:14px;color:var(--muted)">${esc(c.uitleg)}</p>
+  <ol>${[5,4,3,2,1].map(n=>`<li><b>${n}</b><span>${esc(c.r[n-1])}</span></li>`).join("")}</ol></section>`).join("")}</div>
+  <div class="prose">
+  <h3>Koppeling met Wijze Lessen</h3>
+  <p>Een game op zich maakt nog geen goede les. Bij elke tool staat daarom hoe je hem inzet met twee bouwstenen uit <i>Wijze Lessen</i>.</p>
+  <p><b>Bouwsteen 3: Gebruik voorbeelden.</b> Leerlingen met weinig voorkennis leren het snelst van uitgewerkte voorbeelden, van een leraar die hardop voordoet (modelleren) en van concrete voorbeelden bij abstracte begrippen. Speel dus de eerste ronde zelf voor en zeg luidop wat je denkt. Bouw daarna af met een aanvulvoorbeeld, waarbij leerlingen de laatste stappen zelf zetten.</p>
+  <p><b>Bouwsteen 5: Laat de leerstof actief verwerken.</b> Klikken is nog geen denken. Leerlingen onthouden meer als ze een eigen bijproduct maken: een verklaring, een samenvatting, een schema of mindmap, of uitleg aan een klasgenoot. Plan daarom na elke game twee of drie minuten verwerking in.</p>
+  <h3>Wat betekenen de soorten?</h3>
+  <p><b>Game</b>: een doel, uitdaging en score. <b>Simulatie</b>: je verandert variabelen en ziet het effect. <b>Animatie</b>: een bewegend beeld van een proces. <b>Kaarttool</b>: een standaardtool zoals Google Maps of Geopunt, sterk in inhoud maar laag op spelelement.</p>
+  <h3>Over de thema's</h3>
+  <p>De thema's zijn een vereenvoudigde indeling die past bij de leerplannen aardrijkskunde van de verschillende onderwijsnetten in Vlaanderen. Ze zijn bedoeld om snel te zoeken, niet als officiële lijst van leerplandoelen.</p>
+  </div>`;
+}
+function render(){
+  const h=(location.hash||"#start").slice(1);
+  let html, tab="start";
+  if (h==="scores"){html=viewScores();tab="scores"}
+  else if (h==="methode"){html=viewMethode();tab="methode"}
+  else if (/^graad-[123]$/.test(h)) html=viewGraad(+h.slice(6));
+  else if (THEMA[h]) html=viewThema(h);
+  else html=viewStart();
+  view.innerHTML=html;
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if (document.getElementById("q")) bindSearch();
+  view.querySelectorAll("th button").forEach(b=>b.addEventListener("click",()=>{let k=b.dataset.k;k=/^\d$/.test(k)?+k:k;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==="naam"||k==="g"?1:-1}render()}));
+}
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+render();
+</script>
